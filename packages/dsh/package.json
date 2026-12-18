@@ -1,0 +1,42 @@
+{
+  "name": "dsh-usage-for-iridium",
+  "version": "0.1.0",
+  "description": "Push DeepSeek Harness SDK provider quotas and balances to Iridium.",
+  "type": "module",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "iridium",
+    "quota",
+    "usage"
+  ],
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "dependencies": {
+    "usage-for-iridium-core": "0.1.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WindowsSov8forUs/usage-for-iridium.git",
+    "directory": "packages/dsh"
+  },
+  "homepage": "https://github.com/WindowsSov8forUs/usage-for-iridium/tree/main/packages/dsh#readme",
+  "bugs": {
+    "url": "https://github.com/WindowsSov8forUs/usage-for-iridium/issues"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

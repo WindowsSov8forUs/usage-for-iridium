@@ -1,0 +1,48 @@
+name: Publish to npm
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Verify workspace versions
+        run: |
+          node <<'NODE'
+          const assert = require("node:assert/strict");
+          const core = require("./packages/core/package.json");
+          if (process.env.GITHUB_REF_TYPE === "tag") {
+            assert.equal(process.env.GITHUB_REF_NAME, "v" + core.version);
+          }
+          for (const host of ["pi", "dsh"]) {
+            const pkg = require("./packages/" + host + "/package.json");
+            assert.equal(pkg.version, core.version, pkg.name);
+            assert.equal(pkg.dependencies[core.name], core.version, pkg.name);
+          }
+          NODE
+
+      - run: npm install --legacy-peer-deps --no-package-lock --ignore-scripts
+      - run: npm test
+
+      - name: Publish core before the plugins
+        env:
+          NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -n "$NPM_TOKEN" ]; then
+            npm config set //registry.npmjs.org/:_authToken "$NPM_TOKEN"
+          fi
+          for package in usage-for-iridium-core pi-usage-for-iridium dsh-usage-for-iridium; do
+            npm publish --workspace "$package" --provenance --access public
+          done

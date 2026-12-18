@@ -1,0 +1,9 @@
+{
+  "name": "usage-for-iridium",
+  "private": true,
+  "type": "module",
+  "workspaces": ["packages/*"],
+  "scripts": {
+    "test": "npm test --workspaces"
+  }
+}

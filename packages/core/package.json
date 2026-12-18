@@ -1,0 +1,30 @@
+{
+  "name": "usage-for-iridium-core",
+  "version": "0.1.0",
+  "description": "Provider quota and balance queries shared by the Iridium pi and DSH plugins.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./types.d.ts",
+      "default": "./index.js"
+    }
+  },
+  "files": [
+    "index.js",
+    "types.d.ts",
+    "providers"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WindowsSov8forUs/usage-for-iridium.git",
+    "directory": "packages/core"
+  },
+  "homepage": "https://github.com/WindowsSov8forUs/usage-for-iridium/tree/main/packages/core#readme",
+  "bugs": {
+    "url": "https://github.com/WindowsSov8forUs/usage-for-iridium/issues"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

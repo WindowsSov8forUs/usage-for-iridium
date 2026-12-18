@@ -1,0 +1,40 @@
+{
+  "name": "pi-usage-for-iridium",
+  "version": "0.1.0",
+  "description": "Push pi RPC provider quotas and balances to Iridium.",
+  "type": "module",
+  "keywords": [
+    "pi-package",
+    "pi-extension",
+    "iridium",
+    "quota",
+    "usage"
+  ],
+  "files": [
+    "index.js"
+  ],
+  "pi": {
+    "extensions": [
+      "./index.js"
+    ]
+  },
+  "dependencies": {
+    "usage-for-iridium-core": "0.1.0"
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-coding-agent": "*"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/WindowsSov8forUs/usage-for-iridium.git",
+    "directory": "packages/pi"
+  },
+  "homepage": "https://github.com/WindowsSov8forUs/usage-for-iridium/tree/main/packages/pi#readme",
+  "bugs": {
+    "url": "https://github.com/WindowsSov8forUs/usage-for-iridium/issues"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}
