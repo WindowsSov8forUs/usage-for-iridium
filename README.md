@@ -42,4 +42,8 @@ npm pack --workspaces --dry-run
 
 在 GitHub Actions 中手动运行 `Publish to npm`，或推送与版本匹配的 `v*` 标签。工作流先发布核心包，再发布 pi 和 DSH 插件。
 
+## 署名
+
+由 [@WindowsSov8forUs](https://github.com/WindowsSov8forUs) 与 [@otae-1204](https://github.com/otae-1204) 共同维护。
+
 [MIT License](LICENSE)

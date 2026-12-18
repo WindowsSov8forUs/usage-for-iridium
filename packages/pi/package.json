@@ -25,6 +25,16 @@
     "@earendil-works/pi-coding-agent": "*"
   },
   "license": "MIT",
+  "contributors": [
+    {
+      "name": "WindowsSov8forUs",
+      "url": "https://github.com/WindowsSov8forUs"
+    },
+    {
+      "name": "otae-1204",
+      "url": "https://github.com/otae-1204"
+    }
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/WindowsSov8forUs/usage-for-iridium.git",
