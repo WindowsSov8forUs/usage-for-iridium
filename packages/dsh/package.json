@@ -1,6 +1,6 @@
 {
   "name": "dsh-usage-for-iridium",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Push DeepSeek Harness SDK provider quotas and balances to Iridium.",
   "type": "module",
   "keywords": [
@@ -24,7 +24,7 @@
     }
   },
   "dependencies": {
-    "usage-for-iridium-core": "0.1.0"
+    "usage-for-iridium-core": "0.2.0"
   },
   "license": "MIT",
   "contributors": [
