@@ -22,6 +22,7 @@
 | Mistral | Vibe 与 API 月度预算，合并计费时显示总预算 |
 | StepFun | 预付账户余额，不含 Step Plan 订阅点数 |
 | OpenRouter | 可用美元余额或免费请求日限。自定义名称请使用 `https://openrouter.ai/api/v1` |
+| Magpie | 号池中各供应商的订阅额度合计，不含按余额计费的 API Key。provider 名称须为 `magpie` |
 | New-API | 站点返回的账户与令牌可用额度，按站点设置显示为美元、人民币或点数 |
 
 ## 本地开发

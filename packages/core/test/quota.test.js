@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { createQuota } from "usage-for-iridium-core";
 import { deepseek } from "../providers/deepseek.js";
+import { magpie } from "../providers/magpie.js";
 import { mistral } from "../providers/mistral.js";
 import { createNewApi } from "../providers/new-api.js";
 import { codex } from "../providers/openai-codex.js";
@@ -162,4 +163,123 @@ test("同一会话内按 provider 合并在途刷新，失败后可以重新查�
   assert.equal(calls.mock.callCount(), 1);
   await read();
   assert.equal(calls.mock.callCount(), 2);
+});
+
+test("Magpie 通过 provider 名称选中适配器，平均同套餐启用账号并跳过未读或过期窗口", async (t) => {
+  t.mock.method(globalThis, "fetch", async (url) => {
+    if (url.endsWith("/v1/magpie/quotas")) {
+      return Response.json({
+        data: [
+          {
+            provider: "codex",
+            plan: "plus",
+            pin: "codex/a",
+            windows: [
+              { name: "5 hours", used: 20, resetsAt: "2099-01-01T00:00:00Z" },
+              { name: "7 days", used: 100, resetsAt: "2099-01-02T00:00:00Z" },
+            ],
+          },
+          {
+            provider: "codex",
+            plan: "plus",
+            pin: "codex/b",
+            windows: [
+              { name: "5 hours", used: 40, resetsAt: "2099-01-01T01:00:00Z" },
+              { name: "7 days", used: 50, resetsAt: "2099-01-02T01:00:00Z" },
+            ],
+          },
+          {
+            provider: "codex",
+            plan: "plus",
+            pin: "codex/c",
+            windows: [
+              { name: "5 hours", used: 0, notReadSince: "2020-01-01T00:00:00Z" },
+              { name: "7 days", used: 80, resetsAt: "2020-01-01T00:00:00Z" },
+            ],
+          },
+          {
+            provider: "codex",
+            plan: "plus",
+            pin: "codex/off",
+            windows: [
+              { name: "5 hours", used: 0, resetsAt: "2099-01-01T00:00:00Z" },
+              { name: "7 days", used: 0, resetsAt: "2099-01-02T00:00:00Z" },
+            ],
+          },
+        ],
+      });
+    }
+    if (url.endsWith("/v1/magpie/accounts")) {
+      return Response.json({
+        data: [
+          { pin: "codex/a", on: true },
+          { pin: "codex/b", on: true },
+          { pin: "codex/c", on: true },
+          { pin: "codex/off", on: false },
+        ],
+      });
+    }
+    throw new Error("未知额度接口");
+  });
+
+  const read = reader("magpie", "http://127.0.0.1:8019/v1");
+  const result = await read();
+  assert.deepEqual(result, {
+    providers: [{
+      provider: "magpie",
+      windows: [
+        { group: "session", model: "codex", percent: 70 },
+        { group: "weekly", model: "codex", percent: 75 },
+      ],
+    }],
+  });
+});
+
+test("Magpie 按供应商和套餐分组，单号保留重置时间并跳过无百分比窗口", async () => {
+  const future = "2099-01-01T00:00:00Z";
+  const futureMs = Date.parse(future);
+  const quota = await magpie.read(async (path) => ({
+    data: path === "/v1/magpie/quotas" ? [
+      {
+        provider: "claude",
+        plan: "pro",
+        pin: "claude/1",
+        windows: [{ name: "Weekly", used: 30, resetsAt: future }],
+      },
+      {
+        provider: "claude",
+        plan: "max",
+        pin: "claude/2",
+        windows: [{ name: "Weekly", used: 10, resetsAt: future }],
+      },
+      {
+        provider: "claude",
+        plan: "max",
+        pin: "claude/3",
+        windows: [{ name: "Weekly", used: 50, resetsAt: "2099-01-02T00:00:00Z" }],
+      },
+      {
+        provider: "copilot",
+        plan: "pro+",
+        windows: [
+          { name: "Premium requests", used: 71, resetsAt: future },
+          { name: "Completions", used: 0, unlimited: true },
+          { name: "Status", used: 0, text: true },
+          { name: "Credit", used: 0, balance: 10 },
+        ],
+      },
+    ] : [
+      { pin: "claude/1", on: true },
+      { pin: "claude/2", on: true },
+      { pin: "claude/3", on: true },
+    ],
+  }));
+
+  assert.deepEqual(quota, {
+    windows: [
+      { group: "weekly", model: "claude · pro plan", percent: 30, resetsAt: futureMs },
+      { group: "weekly", model: "claude · max plan", percent: 30 },
+      { group: "Premium requests", model: "copilot", percent: 71, resetsAt: futureMs },
+    ],
+  });
 });
