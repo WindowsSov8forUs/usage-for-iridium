@@ -1,4 +1,5 @@
 import { deepseek } from "./providers/deepseek.js";
+import { magpie } from "./providers/magpie.js";
 import { mistral } from "./providers/mistral.js";
 import { createNewApi } from "./providers/new-api.js";
 import { codex } from "./providers/openai-codex.js";
@@ -9,6 +10,7 @@ import { text } from "./providers/values.js";
 const byName = new Map([
   ["deepseek-official", deepseek],
   ["deepseek", deepseek],
+  ["magpie", magpie],
   ["mistral", mistral],
   ["openai-codex", codex],
   ["stepfun", stepfun],
